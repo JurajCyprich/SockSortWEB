@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SockSort 🧦</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --accent: #f0e040;
+    --accent2: #ff6b35;
+    --text: #f0ece0;
+    --muted: #888;
+    --border: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 60px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero::before {
+    content: '🧦';
+    position: absolute;
+    font-size: 40vw;
+    right: -8vw;
+    top: 50%;
+    transform: translateY(-50%) rotate(-20deg);
+    opacity: 0.04;
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  .hero-tag {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.1s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(64px, 12vw, 140px);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.2s forwards;
+  }
+
+  .hero h1 span {
+    color: var(--accent);
+    display: inline-block;
+  }
+
+  .hero-sub {
+    font-size: clamp(16px, 2vw, 20px);
+    color: var(--muted);
+    max-width: 520px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.35s forwards;
+  }
+
+  .hero-sub strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 60px;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeUp 0.6s 0.8s forwards;
+  }
+
+  /* LAYOUT */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 60px 120px;
+  }
+
+  section {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  section.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  section:last-child { border-bottom: none; }
+
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+
+  p { color: #c8c4b8; margin-bottom: 16px; font-size: 17px; }
+  p:last-child { margin-bottom: 0; }
+  p.{
+    
+    color: #f0e040;
+  }
+
+  /* INTRO GRID */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .intro-card {
+    background: var(--surface);
+    padding: 40px;
+  }
+
+  .intro-card:first-child { border-radius: 16px 0 0 16px; }
+  .intro-card:last-child { border-radius: 0 16px 16px 0; }
+
+  .intro-card .label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .intro-card p { font-size: 16px; }
+
+
+  /* STEPS */
+  .steps {
+    display: grid;
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .step {
+    background: var(--surface);
+    padding: 36px 40px;
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 32px;
+    align-items: start;
+    border-radius: 4px;
+    transition: background 0.2s;
+  }
+
+  .step:first-child { border-radius: 16px 16px 4px 4px; }
+  .step:last-child { border-radius: 4px 4px 16px 16px; }
+  .step:hover { background: var(--surface2); }
+
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    opacity: 0.6;
+  }
+
+  .step-content h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  .step-content ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .step-content ul li {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    color: #aaa;
+  }
+
+  .step-content p { font-size: 16px; }
+
+  /* UNIQUE SECTION */
+  .unique-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .unique-card {
+    background: var(--surface);
+    padding: 36px;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .unique-card:first-child { border-radius: 16px 4px 4px 4px; }
+  .unique-card:nth-child(2) { border-radius: 4px 16px 4px 4px; }
+  .unique-card:nth-child(3) { border-radius: 4px 4px 4px 16px; }
+  .unique-card:last-child { border-radius: 4px 4px 16px 4px; }
+
+  .unique-card .icon {
+    font-size: 32px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .unique-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .unique-card p { font-size: 14px; color: var(--muted); }
+
+  /* PROFILES */
+  .profiles {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+
+  .profile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .profile:hover {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+
+  .profile .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* PATCHES */
+  .patch-highlight {
+    background: linear-gradient(135deg, #1a1a0d 0%, #1e1e1e 100%);
+    border: 1px solid #3a3a1a;
+    border-radius: 20px;
+    padding: 48px;
+    margin-top: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .patch-highlight::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(240,224,64,0.08) 0%, transparent 70%);
+  }
+
+  .patch-highlight h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--accent);
+  }
+
+  .patch-features {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  .patch-feat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #ccc;
+  }
+
+  .patch-feat::before {
+    content: '✓';
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  /* TARGET */
+  .target-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 40px;
+  }
+
+  .target-item {
+    background: var(--surface);
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-radius: 4px;
+    font-size: 17px;
+    color: var(--text);
+    transition: background 0.2s, padding-left 0.2s;
+    cursor: default;
+  }
+
+  .target-item:first-child { border-radius: 16px 16px 4px 4px; }
+  .target-item:last-child { border-radius: 4px 4px 16px 16px; }
+  .target-item:hover { background: var(--surface2); padding-left: 40px; }
+
+  .target-item .emoji { font-size: 24px; }
+
+  /* TECH */
+  .tech-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+
+  .chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.03em;
+  }
+
+  /* Q&A */
+  .qa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 40px;
+  }
+
+  .qa-item {
+    background: var(--surface);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .qa-item:first-child { border-radius: 16px 16px 4px 4px; }
+  .qa-item:last-child { border-radius: 4px 4px 16px 16px; }
+
+  .qa-q {
+    padding: 24px 32px;
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: background 0.2s;
+    user-select: none;
+  }
+
+  .qa-q:hover { background: var(--surface2); }
+
+  .qa-q::before {
+    content: '?';
+    width: 28px; height: 28px;
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    flex-shrink: 0;
+    line-height: 28px;
+    text-align: center;
+  }
+
+  .qa-a {
+    padding: 0 32px 0 76px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease;
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  .qa-item.open .qa-a {
+    max-height: 200px;
+    padding: 4px 32px 24px 76px;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 60px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+
+  footer strong {
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes float1 {
+    0%   { transform: translateY(0px) rotate(-20deg); }
+    50%  { transform: translateY(-30px) rotate(-14deg); }
+    100% { transform: translateY(0px) rotate(-20deg); }
+  }
+
+  @keyframes float2 {
+    0%   { transform: translateY(0px) rotate(15deg); }
+    50%  { transform: translateY(-22px) rotate(20deg); }
+    100% { transform: translateY(0px) rotate(15deg); }
+  }
+
+  @keyframes float3 {
+    0%   { transform: translateY(0px) rotate(-35deg); }
+    50%  { transform: translateY(-18px) rotate(-30deg); }
+    100% { transform: translateY(0px) rotate(-35deg); }
+  }
+
+  @keyframes drift {
+    0%   { transform: translateX(0) rotate(0deg) scale(1); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translateX(-120vw) rotate(-360deg) scale(0.6); opacity: 0; }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(240,224,64,0); }
+    50%       { box-shadow: 0 0 24px 4px rgba(240,224,64,0.15); }
+  }
+
+  @keyframes scanline {
+    0%   { transform: translateY(-100%); }
+    100% { transform: translateY(400%); }
+  }
+
+  @keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  @keyframes countUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @keyframes borderPulse {
+    0%, 100% { border-color: #2a2a2a; }
+    50%       { border-color: rgba(240,224,64,0.4); }
+  }
+
+  @keyframes spinSock {
+    0%   { transform: rotate(0deg) scale(1); }
+    50%  { transform: rotate(180deg) scale(1.2); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  @keyframes waveText {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-6px); }
+  }
+
+  /* HERO FLOATING DECO SOCKS */
+  .hero-sock-deco {
+    position: absolute;
+    pointer-events: none;
+    font-size: clamp(60px, 10vw, 100px);
+    opacity: 0.06;
+    animation: float1 6s ease-in-out infinite;
+  }
+
+  .hero-sock-deco:nth-child(2) { animation: float2 8s ease-in-out infinite; }
+  .hero-sock-deco:nth-child(3) { animation: float3 5s ease-in-out infinite; }
+
+  /* STEP hover glow */
+  .step {
+    position: relative;
+    overflow: hidden;
+  }
+  .step::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(240,224,64,0.03), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s ease;
+    pointer-events: none;
+  }
+  .step:hover::after { transform: translateX(100%); }
+
+  /* UNIQUE CARD animated border */
+  .unique-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .unique-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+    animation: borderPulse 1.5s ease-in-out infinite;
+  }
+  .unique-card .icon {
+    display: inline-block;
+    transition: transform 0.3s ease;
+  }
+  .unique-card:hover .icon {
+    animation: spinSock 0.6s ease forwards;
+  }
+
+  /* CHIP hover */
+  .chip {
+    transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .chip:hover {
+    background: rgba(240,224,64,0.1);
+    border-color: rgba(240,224,64,0.5);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  /* STAT NUMBERS animated */
+  .stat-number {
+    display: inline-block;
+    animation: countUp 0.5s ease both;
+  }
+
+  /* HERO title wave on hover */
+  .hero h1 span {
+    cursor: default;
+    transition: opacity 0.2s;
+  }
+  .hero h1 span.waving .w-char {
+    display: inline-block;
+    animation: waveText 0.4s ease both;
+  }
+
+  /* SCANLINE effect on hero */
+  .hero-scan {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 4px;
+    background: linear-gradient(90deg, transparent, rgba(240,224,64,0.15), transparent);
+    animation: scanline 4s linear infinite;
+    pointer-events: none;
+  }
+
+  /* PROGRESS BAR for section numbers */
+  .section-progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: var(--accent);
+    z-index: 1000;
+    transition: width 0.2s ease;
+    box-shadow: 0 0 8px rgba(240,224,64,0.6);
+  }
+
+  /* STAGGER for steps */
+  .step { opacity: 0; transform: translateX(-20px); transition: opacity 0.5s ease, transform 0.5s ease, background 0.2s; }
+  .step.visible { opacity: 1; transform: none; }
+  .step:nth-child(1) { transition-delay: 0s; }
+  .step:nth-child(2) { transition-delay: 0.1s; }
+  .step:nth-child(3) { transition-delay: 0.2s; }
+  .step:nth-child(4) { transition-delay: 0.3s; }
+
+  /* STAGGER for unique cards */
+  .unique-card { opacity: 0; transform: scale(0.95); transition: opacity 0.4s ease, transform 0.4s ease, box-shadow 0.3s ease; }
+  .unique-card.visible { opacity: 1; transform: scale(1); }
+  .unique-card:nth-child(1) { transition-delay: 0s; }
+  .unique-card:nth-child(2) { transition-delay: 0.1s; }
+  .unique-card:nth-child(3) { transition-delay: 0.2s; }
+  .unique-card:nth-child(4) { transition-delay: 0.3s; }
+
+  /* TARGET ITEM stagger */
+  .target-item { opacity: 0; transform: translateX(-16px); transition: opacity 0.4s ease, transform 0.4s ease, background 0.2s, padding-left 0.2s; }
+  .target-item.visible { opacity: 1; transform: translateX(0); }
+  .target-item:nth-child(1) { transition-delay: 0s; }
+  .target-item:nth-child(2) { transition-delay: 0.1s; }
+  .target-item:nth-child(3) { transition-delay: 0.2s; }
+  .target-item:nth-child(4) { transition-delay: 0.3s; }
+
+  /* PATCH FEATURES stagger */
+  .patch-feat { opacity: 0; transform: translateY(10px); transition: opacity 0.3s ease, transform 0.3s ease; }
+  .patch-feat.visible { opacity: 1; transform: none; }
+  .patch-feat:nth-child(1) { transition-delay: 0.1s; }
+  .patch-feat:nth-child(2) { transition-delay: 0.2s; }
+  .patch-feat:nth-child(3) { transition-delay: 0.3s; }
+  .patch-feat:nth-child(4) { transition-delay: 0.4s; }
+
+  /* PROFILE PILL pop-in */
+  .profile { opacity: 0; transform: scale(0.8); transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.2s, background 0.2s; }
+  .profile.visible { opacity: 1; transform: scale(1); }
+  .profile:nth-child(1) { transition-delay: 0.4s; }
+  .profile:nth-child(2) { transition-delay: 0.5s; }
+  .profile:nth-child(3) { transition-delay: 0.6s; }
+  .profile:nth-child(4) { transition-delay: 0.7s; }
+
+  /* CHIP pop */
+  .chip { opacity: 0; transform: scale(0.85); transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s, border-color 0.2s, color 0.2s; }
+  .chip.visible { opacity: 1; transform: scale(1); }
+
+  /* CURSOR glow */
+  .cursor-glow {
+    position: fixed;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(240,224,64,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s linear;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .hero { padding: 60px 24px; }
+    main { padding: 0 24px 80px; }
+    .intro-grid, .unique-grid { grid-template-columns: 1fr; }
+    .intro-card:first-child, .intro-card:last-child,
+    .unique-card:first-child, .unique-card:nth-child(2),
+    .unique-card:nth-child(3), .unique-card:last-child { border-radius: 12px; }
+    footer { padding: 40px 24px; }
+    .scroll-hint { left: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor glow -->
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- Section progress bar -->
+<div class="section-progress" id="sectionProgress"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-scan"></div>
+  <span class="hero-sock-deco" style="right:5%;top:15%;">🧦</span>
+  <span class="hero-sock-deco" style="right:22%;bottom:20%;font-size:clamp(30px,5vw,60px);">🧦</span>
+  <span class="hero-sock-deco" style="right:35%;top:10%;font-size:clamp(20px,3vw,40px);">🧦</span>
+  <div class="hero-tag">Projekt By Juraj Cyprich — Skyro & AI — 2026</div>
+  <h1>Sock<span>Sort</span></h1>
+  <p class="hero-sub">
+    <strong>Inteligentné párovanie ponožiek.</strong><br>
+    Mobilná aplikácia, ktorá pomocou analýzy obrazu automaticky spáruje ponožky a priradí ich konkrétnemu členovi rodiny.
+  </p>
+  <p>Pre všetkých, ktorí nemajú čas strácať čas. 😎</p>
+  <div class="scroll-hint">↓ Scroll to explore</div>
+</div>
+
+<main>
+
+  <!-- INTRO -->
+  <section id="intro">
+    <div class="section-label">01 — Úvod</div>
+    <h2>Reálny problém,<br>technické riešenie</h2>
+    <p>Sme štvorčlenná rodina a všetci nosíme radi čierne ponožky. Po každom praní máme doma rovnaký problém — nevieme, ktoré ponožky patria k sebe a komu.</p>
+    <p>Preto vznikol projekt <strong>SockSort</strong> — aplikácia, ktorá pomocou fotografie a analýzy obrazu ponožky automaticky spáruje a priradí ich konkrétnemu členovi rodiny.</p>
+
+    <div class="intro-grid">
+      <div class="intro-card">
+        <div class="label">Motivácia</div>
+        <p>Baví ma hľadať bežné problémy a premýšľať nad tým, ako by ich technológia vedela vyriešiť. SockSort spája IT, umelú inteligenciu, dizajn a praktické použitie.</p>
+      </div>
+      <div class="intro-card">
+        <div class="label">Cieľ projektu</div>
+        <p>Navrhnúť mobilnú aplikáciu, ktorá automaticky páruje ponožky po praní, určí komu patria a v rozšírenej verzii ponúkne fyzické označenie pomocou nášiviek.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIQUE -->
+  <section id="unique">
+    <div class="section-label">02 — Čo je nové</div>
+    <h2>Zameraná na<br>takmer identické ponožky</h2>
+    <p>Projekt sa špecializuje práve na najťažší prípad — čierne ponožky (alebo iné jednofarebné ponožky), ktoré sú na prvý pohľad nerozoznateľné. Ide o celý systém, nie len aplikáciu.</p>
+
+    <div class="unique-grid">
+      <div class="unique-card">
+        <span class="icon">👁️</span>
+        <h4>Počítačové videnie</h4>
+        <p>Image recognition a analýza textúry tkaniny pre rozoznanie jemných rozdielov.</p>
+      </div>
+      <div class="unique-card">
+        <span class="icon">🔍</span>
+        <h4>Analýza textúry</h4>
+        <p>Detekcia jemných vzorov, typu lemu, opotrebenia, veľkosti a hrúbky materiálu.</p>
+      </div>
+      <div class="unique-card">
+        <span class="icon">🗄️</span>
+        <h4>Databáza používateľov</h4>
+        <p>Každý člen domácnosti má profil — v aplikácií priradíme, komu ktoré ponožky patria.</p>
+      </div>
+      <div class="unique-card">
+        <span class="icon">🏷️</span>
+        <h4>NFC tagy</h4>
+        <p>Fyzické, praniu odolné NFC tagy ako doplnok k digitálnemu riešeniu. (In progress)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process">
+    <div class="section-label">03 — Proces</div>
+    <h2>Ako to funguje</h2>
+    <p>Štyri jednoduché kroky od prania k jasne spárovaným a označeným ponožkám.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h3>Fotografovanie</h3>
+          <p>Používateľ po praní vysype všetky ponožky na rovný povrch a odfotí ich jednou alebo viacerými fotkami priamo v aplikácii.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h3>Analýza ponožiek</h3>
+          <p>Aplikácia rozpoznáva kľúčové charakteristiky a vytvorí digitálny „odtlačok" každej ponožky.</p>
+          <ul>
+            <li>štruktúra tkaniny</li>
+            <li>jemné vzory</li>
+            <li>typ lemu</li>
+            <li>opotrebenie</li>
+            <li>hrúbka materiálu</li>
+            <li>veľkosť</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h3>Párovanie</h3>
+          <p>Systém automaticky vytvorí najpravdepodobnejšie páry a upozorní na chýbajúcu ponožku alebo nepárny kus.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h3>Priradenie majiteľa</h3>
+          <p>Každý pár je priradený ku konkrétnemu členovi rodiny podľa profilu v aplikácii.</p>
+          <div class="profiles">
+            <h4>Priklad:</h4>
+            <div class="profile"><div class="dot"></div>Mamka</div>
+            <div class="profile"><div class="dot"></div>Tato</div>
+            <div class="profile"><div class="dot"></div>Jurko</div>
+            <div class="profile"><div class="dot"></div>Kubko</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATCHES -->
+  <section id="patches">
+    <div class="section-label">04 — Nadstavba</div>
+    <h2>Špeciálne NFC tagy</h2>
+    <p>Ako ďalší krok projekt navrhuje fyzické označenie ponožiek — trvalé riešenie, ktoré funguje rýchlejšie než scanovanie.</p>
+
+    <div class="patch-highlight">
+      <h3>Fyzické označenie navždy</h3>
+      <p style="color:#c8c4b8; font-size:16px;">NFC tagy sa dajú kúpiť v online alebo in-app obchode. Jednoducho sa prilepia na ponožku bez toho, aby konktakt s pokožkou bol nepríjemný a vydržia pranie na vysokých teplotách.</p>
+      <div class="patch-features">
+        <div class="patch-feat">Tepelne odolné</div>
+        <div class="patch-feat">Odolné praniu</div>
+        <div class="patch-feat">Nalepené na obe ponožky v páre</div>
+        <div class="patch-feat">K dispozícii v obchode</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TARGET -->
+  <section id="target">
+    <div class="section-label">05 — Cieľová skupina & Potenciál</div>
+    <h2>Každý perie.<br>Každý nosí ponožky.</h2>
+    <p>Problém je univerzálny. Riešenie jednoduché a pochopiteľné. Trh je každý, kto má doma práčku.</p>
+
+    <div class="target-list">
+      <div class="target-item"><span class="emoji">👨‍👩‍👧‍👦</span> Rodiny s deťmi</div>
+      <div class="target-item"><span class="emoji">🏠</span> Domácnosti s veľkým množstvom podobných ponožiek</div>
+      <div class="target-item"><span class="emoji">🏫</span> Internáty a školy</div>
+      <div class="target-item"><span class="emoji">⚽</span> Športové kluby</div>
+    </div>
+
+    <div style="margin-top:40px; display:flex; gap:2px; flex-wrap:wrap;">
+      <div style="background:var(--surface); padding:28px 32px; border-radius:16px 4px 4px 16px; flex:1; min-width:200px;">
+        <div style="font-family:'Syne',sans-serif; font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:var(--muted); margin-bottom:12px;">Ušetrený čas</div>
+        <div style="font-family:'Syne',sans-serif; font-size:32px; font-weight:800; color:var(--accent);">−5 min</div>
+        <div style="font-size:14px; color:var(--muted); margin-top:6px;">pri každom párovaní</div>
+      </div>
+      <div style="background:var(--surface); padding:28px 32px; flex:1; min-width:200px;">
+        <div style="font-family:'Syne',sans-serif; font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:var(--muted); margin-bottom:12px;">Frustrácia</div>
+        <div style="font-family:'Syne',sans-serif; font-size:32px; font-weight:800; color:var(--accent);">Nula</div>
+        <div style="font-size:14px; color:var(--muted); margin-top:6px;">žiadny chaos po praní</div>
+      </div>
+      <div style="background:var(--surface); padding:28px 32px; border-radius:4px 16px 16px 4px; flex:1; min-width:200px;">
+        <div style="font-family:'Syne',sans-serif; font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:var(--muted); margin-bottom:12px;">Stratené ponožky</div>
+        <div style="font-family:'Syne',sans-serif; font-size:32px; font-weight:800; color:var(--accent);">Nula</div>
+        <div style="font-size:14px; color:var(--muted); margin-top:6px;">zbytočné vyhadzovanie</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECH -->
+  <section id="tech">
+    <div class="section-label">06 — Technológia</div>
+    <h2>Architektúra<br>a AI princípy</h2>
+    <p>Projekt je vo vývoji, ale ukazuje logické myslenie, návrh architektúry a pochopenie AI a IT princípov. Technológie na rozpoznávanie textúr a vzorov už existujú — implementácia je technicky realizovateľná.</p>
+
+    <div class="tech-chips">
+      <div class="chip">Mobilná aplikácia (Android / iOS)</div>
+      <div class="chip">Databáza používateľov</div>
+      <div class="chip">Strojové učenie</div>
+      <div class="chip">Image Recognition</div>
+      <div class="chip">Analýza textúry</div>
+      <div class="chip">Digitálny odtlačok ponožky</div>
+    </div>
+  </section>
+
+  <!-- CONCLUSION -->
+  <section id="conclusion">
+    <div class="section-label">07 — Záver</div>
+    <h2>Nie je to len<br>o ponožkách.</h2>
+    <p style="font-size:20px; color: var(--text); line-height:1.6;">SockSort je o pomoci a o čase, ktorý je dnes najvzácnejšia veličina. Je o tom, ako <strong>technológia dokáže zjednodušiť každodenný život</strong> a tráviť čas zmysluplne.</p>
+    <p id="n" style="color: #f0e040;"> @Juraj Cyprich</p>
+  </section>
+
+</main>
+
+<footer>
+  <strong>SockSort</strong> &nbsp;·&nbsp; Projekt Skyro &amp; AI &nbsp;·&nbsp; 2026
+</footer>
+
+<script>
+  // ── SCROLL PROGRESS BAR ─────────────────────────
+  const progressBar = document.getElementById('sectionProgress');
+  window.addEventListener('scroll', () => {
+    const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+    progressBar.style.width = pct + '%';
+  });
+
+  // ── CURSOR GLOW ──────────────────────────────────
+  const glow = document.getElementById('cursorGlow');
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top  = e.clientY + 'px';
+  });
+
+  // ── UNIVERSAL INTERSECTION OBSERVER ─────────────
+  const visObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        visObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('section').forEach(s => visObs.observe(s));
+  document.querySelectorAll('.step, .unique-card, .target-item, .patch-feat, .profile, .chip').forEach(el => visObs.observe(el));
+
+  // ── HERO TITLE WAVE ON HOVER ─────────────────────
+  const heroSpan = document.querySelector('.hero h1 span');
+  if (heroSpan) {
+    const text = heroSpan.textContent;
+    heroSpan.innerHTML = text.split('').map((c,i) =>
+      `<span class="w-char" style="animation-delay:${i*0.06}s; animation: none;">${c}</span>`
+    ).join('');
+    heroSpan.addEventListener('mouseenter', () => {
+      heroSpan.querySelectorAll('.w-char').forEach((c, i) => {
+        c.style.animation = 'none';
+        void c.offsetWidth;
+        c.style.animation = `waveText 0.5s ${i * 0.06}s ease both`;
+      });
+    });
+  }
+
+  // ── COUNT-UP ANIMATION FOR STATS ─────────────────
+  function animateCount(el, target, prefix, suffix, duration) {
+    const start = performance.now();
+    const update = (now) => {
+      const t = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const val = Math.round(ease * target);
+      el.textContent = prefix + val + suffix;
+      if (t < 1) requestAnimationFrame(update);
+    };
+    requestAnimationFrame(update);
+  }
+
+  const statsObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const raw = el.textContent.trim();
+      if (raw === '−5 min') {
+        let count = 0;
+        const timer = setInterval(() => {
+          count++;
+          el.textContent = '−' + count + ' min';
+          if (count >= 5) clearInterval(timer);
+        }, 120);
+      }
+      statsObs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('[style*="font-size:32px"]').forEach(el => {
+    statsObs.observe(el);
+  });
+
+  // ── Q&A ACCORDION ────────────────────────────────
+  document.querySelectorAll('.qa-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.closest('.qa-item');
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.qa-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  // ── STEP NUMBER pulse on hover ────────────────────
+  document.querySelectorAll('.step').forEach(step => {
+    const num = step.querySelector('.step-num');
+    if (!num) return;
+    step.addEventListener('mouseenter', () => {
+      num.style.transform = 'scale(1.15)';
+      num.style.transition = 'transform 0.25s ease';
+      num.style.opacity = '1';
+    });
+    step.addEventListener('mouseleave', () => {
+      num.style.transform = 'scale(1)';
+      num.style.opacity = '0.6';
+    });
+  });
+</script>
+</body>
+</html>
